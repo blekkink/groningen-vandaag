@@ -397,6 +397,7 @@ main { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 28px; }
 /* films en andere compacte rijen */
 .row { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
 .row .meta { margin-top: 4px; color: var(--muted); }
+.row .row-avail { margin-top: 8px; }
 
 .summary-card {
   display: flex;

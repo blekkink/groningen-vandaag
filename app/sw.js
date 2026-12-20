@@ -2,7 +2,7 @@
 // De agenda (data/*.json) komt altijd eerst van internet; lukt dat niet, dan de laatst bewaarde versie
 // met de kopregel x-gv-offline: 1, zodat de app 'offline' kan melden.
 // Verhoog VERSION (en APP_VERSION in js/app.js) bij elke wijziging van de app-bestanden.
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const CACHE = `gv-${VERSION}`;
 const DATA_CACHE = 'gv-data';
 const ASSETS = [

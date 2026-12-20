@@ -9,6 +9,7 @@
 #   $Source = @{ Id = '<id>'; Name = '<naam>'; Url = '<agenda-url>'; Priority = 10 }
 #       Priority: 10 = eigen site van locatie/organisator (leidend bij dubbelingen),
 #                  5 = ticketplatform,  1 = verzamelagenda.
+#       Optioneel FallbackFor = '<id>': reservebron, alleen gebruikt als bron <id> in dezelfde run faalt.
 #   function Get-SourceEvents { param([datetime]$From, [datetime]$To) ... }
 #       Geeft New-Event-objecten voor alles wat (deels) in [From, To) valt, Nederlandse tijd.
 #   - Alle HTTP via Invoke-Fetch / Invoke-FetchJson (curl.exe, cache, beleefde pauzes).

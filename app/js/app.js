@@ -1,7 +1,7 @@
 // Vandaag in Groningen - toont wat er vandaag (en de komende dagen) te doen is in de stad Groningen.
 // Gegevens: data/events.json, elke twee uur ververst door de verzamelaar (GitHub Actions).
 // Verhoog APP_VERSION en VERSION in sw.js bij elke wijziging van de app-bestanden.
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.1.1';
 
 const CATS = [
   ['muziek', 'Muziek'], ['theater', 'Theater'], ['comedy', 'Comedy'], ['film', 'Film'],
@@ -379,7 +379,9 @@ function filmRow(v) {
   const sessions = v.sessions || [{ d: v.when, ticketUrl: e.ticketUrl }];
   // al begonnen en nog bezig: 'Nu, tot ...' in plaats van de begintijd
   const times = v.running && e.endD ? `<div class="times"><span>Nu<small>tot ${hhmm(e.endD)}</small></span></div>` : timesHtml(sessions, e);
-  return `<div class="row"><h3>${esc(e.title)}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}${times}</div>`;
+  // niet (zeker) beschikbaar, bijv. Pathé via Biosagenda: zelfde label als bij de andere kaarten
+  const avail = e.availability === 'available' ? '' : `<div class="row-avail">${tags(e)}</div>`;
+  return `<div class="row"><h3>${esc(e.title)}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}${avail}${times}</div>`;
 }
 
 function emptyState(isToday) {

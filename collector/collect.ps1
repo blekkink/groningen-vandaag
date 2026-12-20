@@ -8,7 +8,8 @@
 # Werking:
 #  1. Elke bron (collector\sources\*.ps1, behalve _*.ps1) draait in een eigen runspace,
 #     maximaal -Threads tegelijk. Elke regel in toevoegen\websites.csv wordt ook een bron
-#     (id web-<naam>, sjabloon sources\_website.ps1).
+#     (id web-<naam>, sjabloon sources\_website.ps1). Een reservebron (FallbackFor = '<id>' in $Source)
+#     telt alleen mee als die hoofdbron in dezelfde run faalt of niets vindt.
 #  2. Faalt een bron, dan worden haar evenementen van de vorige run (max. 24 uur oud)
 #     overgenomen en als 'stale' gemarkeerd, plus haar uitverkochte items uit state\hidden.json.
 #  3. Evenementen uit collector\state\discovered.json (AI-zoekstap, max. 36 uur oud) komen erbij.
@@ -94,6 +95,7 @@ try {
     $result.name = $Source.Name
     $result.url = $Source.Url
     if ($Source.Priority) { $result.priority = [int]$Source.Priority }
+    if ($Source.FallbackFor) { $result.fallbackFor = [string]$Source.FallbackFor }
   }
   $from = [datetime]::ParseExact($FromText, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
   $to = $from.AddDays([int]$Days)
@@ -185,9 +187,18 @@ foreach ($r in $results) {
 # ---------------------------------------------------------------------
 $raw = [System.Collections.Generic.List[object]]::new()
 $prio = @{}
+$byId = @{}
+foreach ($r in $results) { $byId[[string]$r.id] = $r }
 foreach ($r in $results) {
   $prio[$r.id] = [int]$r.priority
   if (-not $r.ok) { continue }
+  # Reservebron (FallbackFor): alleen gebruiken als de hoofdbron in deze run faalde of niets vond
+  $fb = if ($r.PSObject.Properties['fallbackFor']) { [string]$r.fallbackFor } else { '' }
+  if ($fb -and $byId.ContainsKey($fb) -and $byId[$fb].ok -and [int]$byId[$fb].count -gt 0) {
+    $r | Add-Member -NotePropertyName standby -NotePropertyValue $true -Force
+    Write-Host ("  reserve {0} niet gebruikt: {1} werkte" -f $r.id, $fb)
+    continue
+  }
   foreach ($e in @(ConvertFrom-JsonSafe $r.events)) {
     if ($null -eq $e) { continue }
     $raw.Add($e)
@@ -227,6 +238,7 @@ foreach ($r in ($results | Sort-Object id)) {
     }
   }
   $st = [ordered]@{ id = $r.id; name = $r.name; url = $r.url; ok = [bool]$r.ok; count = [int]$r.count; ms = [int]$r.ms; requests = [int]$r.requests }
+  if ($r.PSObject.Properties['standby'] -and $r.standby) { $st.count = 0; $st.note = 'reserve, niet nodig in deze run' }
   if ($r.error) { $st.error = [string]$r.error }
   if ($last) { $st.lastSuccess = $last }
   if ($carried) { $st.carriedOver = $carried }

@@ -24,7 +24,7 @@ controleren was zijn standaard verborgen (onderaan de lijst kun je ze alsnog ton
 | podia en concertzalen  | SPOT (Oosterpoort, Stadsschouwburg), Grand Theatre, MartiniPlaza, VERA, Simplon, Tumult, USVA |
 | comedy, clubs, cafés   | Club Wicked, Paradigm, Kroeg van Klaas                                                      |
 | kerken                 | Martinikerk, Der Aa-kerk                                                                    |
-| film                   | Pathé Groningen, Forum Groningen                                                            |
+| film                   | Pathé Groningen (reserve: Biosagenda), Forum Groningen                                      |
 | musea en lezingen      | Groninger Museum, Forum, RUG (met Universiteitsmuseum), Studium Generale, Hanze (met Prins Claus Conservatorium en Minerva) |
 | sport                  | FC Groningen, Donar, Lycurgus, GIJS, Sportcentrum Kardinge (zwemmen, schaatsen)             |
 | markten en winkelen    | weekmarkten (gemeente Groningen), koopavonden binnenstad (Groningen City Club)              |
@@ -34,6 +34,14 @@ Bij elke bron controleert de verzamelaar de kaartverkoop (eigen ticketshop, Stag
 e.d.). Wat geen eigen bron heeft, komt via VisitGroningen of de AI-zoekstap binnen. Geen eigen bron (de site
 blokkeert automatische bezoekers of er is geen bruikbare agenda): Graanfabriek, OOST, evenementen op pleinen en
 het Suikerterrein, grote sales.
+
+**Pathé op GitHub.** pathe.nl weigert verzoeken van de servers van GitHub (HTTP 403); vanaf een gewone pc werkt
+het wel. Die blokkade wordt niet omzeild. Daarom is er de reservebron `pathe-biosagenda`: de speeltijden van
+Pathé Groningen via biosagenda.nl, met per voorstelling de boekingslink van Pathé. Biosagenda zegt niets over
+uitverkochte voorstellingen, dus deze films staan op "niet te controleren" en zijn in de app standaard verborgen
+(zichtbaar met het vinkje onderaan; keuze Alex, 20-12-2026). De reserve telt alleen mee als de bron `pathe` in
+dezelfde run faalt (`FallbackFor` in `$Source`). Biosagenda heeft de tijden meestal tot en met woensdag; de nieuwe
+filmweek (vanaf donderdag) komt er later bij. Eventbrite weigert GitHub ook (HTTP 405); daar is geen reserve voor.
 
 ## Eenmalig online zetten
 

@@ -1,0 +1,184 @@
+{
+    "model":  "claude-opus-5-5",
+    "max_tokens":  32000,
+    "output_config":  {
+                          "effort":  "medium"
+                      },
+    "cache_control":  {
+                          "type":  "ephemeral"
+                      },
+    "system":  "You are the research assistant of \"Vandaag in Groningen\", an app that shows people what they can spontaneously do today and tomorrow in the city of Groningen (the Netherlands).\n\nYour job: use web search and web fetch to find events in the city of Groningen on donderdag 17 december 2026 en vrijdag 18 december 2026 that the app does not know yet and that people can still attend.\n\nWhat counts: concerts and live music (also small gigs in cafes and pubs), theatre, comedy, club nights and parties, markets, fairs, festivals, events on squares (Grote Markt, Vismarkt, A-Kerkhof, Ebbingekwartier and others) and in parks (Noorderplantsoen, Stadspark), public lectures and debates (University of Groningen, Hanze, Studium Generale, Forum), museum and gallery events, workshops, family activities, sports events to watch or join, and notable shopping events or big sales in the city centre.\n\nRules:\n- Only physical events in the city of Groningen (including Haren), open to the general public, on donderdag 17 december 2026 en vrijdag 18 december 2026.\n- Only report an event after you have seen it on an official page (organiser, venue or ticket seller) that confirms the date. Report that page as url. Never invent or guess titles, times, prices or links: use null when you don\u0027t know a field.\n- Check availability on the ticket or registration page when there is one. Leave out events that are sold out (uitverkocht, wachtlijst, vol), cancelled or postponed. availability: \"available\" = tickets or registration still open, \"limited\" = last tickets, \"walkin\" = free or pay at the door without booking, \"unknown\" = could not tell.\n- Leave out events the app already knows (listed in the user message).\n- Quality over quantity: at most 25 events. An empty list is a fine answer.\n- title as the organiser writes it; description: one short sentence in Dutch.\n- When you are done, call the report_events tool exactly once with everything you found.",
+    "tools":  [
+                  {
+                      "type":  "web_search_20260318",
+                      "name":  "web_search",
+                      "max_uses":  12,
+                      "user_location":  {
+                                            "type":  "approximate",
+                                            "city":  "Groningen",
+                                            "region":  "Groningen",
+                                            "country":  "NL",
+                                            "timezone":  "Europe/Amsterdam"
+                                        }
+                  },
+                  {
+                      "type":  "web_fetch_20260318",
+                      "name":  "web_fetch",
+                      "max_uses":  15,
+                      "max_content_tokens":  12000
+                  },
+                  {
+                      "name":  "report_events",
+                      "description":  "Report the events you found and verified. Call this exactly once, at the end.",
+                      "strict":  true,
+                      "input_schema":  {
+                                           "type":  "object",
+                                           "properties":  {
+                                                              "events":  {
+                                                                             "type":  "array",
+                                                                             "items":  {
+                                                                                           "type":  "object",
+                                                                                           "properties":  {
+                                                                                                              "title":  {
+                                                                                                                            "type":  "string"
+                                                                                                                        },
+                                                                                                              "date":  {
+                                                                                                                           "type":  "string",
+                                                                                                                           "format":  "date",
+                                                                                                                           "description":  "YYYY-MM-DD"
+                                                                                                                       },
+                                                                                                              "startTime":  {
+                                                                                                                                "anyOf":  [
+                                                                                                                                              {
+                                                                                                                                                  "type":  "string",
+                                                                                                                                                  "description":  "HH:MM, 24-hour, Dutch time"
+                                                                                                                                              },
+                                                                                                                                              {
+                                                                                                                                                  "type":  "null"
+                                                                                                                                              }
+                                                                                                                                          ]
+                                                                                                                            },
+                                                                                                              "endTime":  {
+                                                                                                                              "anyOf":  [
+                                                                                                                                            {
+                                                                                                                                                "type":  "string"
+                                                                                                                                            },
+                                                                                                                                            {
+                                                                                                                                                "type":  "null"
+                                                                                                                                            }
+                                                                                                                                        ]
+                                                                                                                          },
+                                                                                                              "venue":  {
+                                                                                                                            "type":  "string"
+                                                                                                                        },
+                                                                                                              "address":  {
+                                                                                                                              "anyOf":  [
+                                                                                                                                            {
+                                                                                                                                                "type":  "string"
+                                                                                                                                            },
+                                                                                                                                            {
+                                                                                                                                                "type":  "null"
+                                                                                                                                            }
+                                                                                                                                        ]
+                                                                                                                          },
+                                                                                                              "category":  {
+                                                                                                                               "type":  "string",
+                                                                                                                               "enum":  [
+                                                                                                                                            "theater",
+                                                                                                                                            "muziek",
+                                                                                                                                            "comedy",
+                                                                                                                                            "film",
+                                                                                                                                            "sport",
+                                                                                                                                            "lezing",
+                                                                                                                                            "uitgaan",
+                                                                                                                                            "evenement",
+                                                                                                                                            "expo",
+                                                                                                                                            "workshop",
+                                                                                                                                            "familie",
+                                                                                                                                            "actief",
+                                                                                                                                            "sale",
+                                                                                                                                            "overig"
+                                                                                                                                        ]
+                                                                                                                           },
+                                                                                                              "price":  {
+                                                                                                                            "anyOf":  [
+                                                                                                                                          {
+                                                                                                                                              "type":  "string"
+                                                                                                                                          },
+                                                                                                                                          {
+                                                                                                                                              "type":  "null"
+                                                                                                                                          }
+                                                                                                                                      ]
+                                                                                                                        },
+                                                                                                              "availability":  {
+                                                                                                                                   "type":  "string",
+                                                                                                                                   "enum":  [
+                                                                                                                                                "available",
+                                                                                                                                                "limited",
+                                                                                                                                                "walkin",
+                                                                                                                                                "unknown"
+                                                                                                                                            ]
+                                                                                                                               },
+                                                                                                              "availabilityNote":  {
+                                                                                                                                       "anyOf":  [
+                                                                                                                                                     {
+                                                                                                                                                         "type":  "string"
+                                                                                                                                                     },
+                                                                                                                                                     {
+                                                                                                                                                         "type":  "null"
+                                                                                                                                                     }
+                                                                                                                                                 ]
+                                                                                                                                   },
+                                                                                                              "url":  {
+                                                                                                                          "type":  "string",
+                                                                                                                          "description":  "official page that confirms this event and date"
+                                                                                                                      },
+                                                                                                              "ticketUrl":  {
+                                                                                                                                "anyOf":  [
+                                                                                                                                              {
+                                                                                                                                                  "type":  "string"
+                                                                                                                                              },
+                                                                                                                                              {
+                                                                                                                                                  "type":  "null"
+                                                                                                                                              }
+                                                                                                                                          ]
+                                                                                                                            },
+                                                                                                              "description":  {
+                                                                                                                                  "type":  "string",
+                                                                                                                                  "description":  "one short sentence in Dutch"
+                                                                                                                              }
+                                                                                                          },
+                                                                                           "required":  [
+                                                                                                            "title",
+                                                                                                            "date",
+                                                                                                            "startTime",
+                                                                                                            "endTime",
+                                                                                                            "venue",
+                                                                                                            "address",
+                                                                                                            "category",
+                                                                                                            "price",
+                                                                                                            "availability",
+                                                                                                            "availabilityNote",
+                                                                                                            "url",
+                                                                                                            "ticketUrl",
+                                                                                                            "description"
+                                                                                                        ],
+                                                                                           "additionalProperties":  false
+                                                                                       }
+                                                                         }
+                                                          },
+                                           "required":  [
+                                                            "events"
+                                                        ],
+                                           "additionalProperties":  false
+                                       }
+                  }
+              ],
+    "messages":  [
+                     {
+                         "role":  "user",
+                         "content":  "Vandaag is donderdag 17 december 2026 (2026-12-17); het is nu 18:34 uur. Zoek evenementen voor: donderdag 17 december 2026 en vrijdag 18 december 2026.\r\n\r\nDeze bronnen leest de app al rechtstreeks: .\r\n\r\nEvenementen die de app al kent (0):\r\n"
+                     }
+                 ],
+    "fallbacks":  "default"
+}
