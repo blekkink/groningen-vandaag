@@ -33,7 +33,10 @@ jobs:
       run:
         shell: powershell
     steps:
+      # Altijd de nieuwste stand ophalen (een run die moest wachten op een vorige run begint anders met oude bestanden)
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: AI-zoekstap (hooguit eenmaal per dag, alleen met API-sleutel)
         continue-on-error: true
@@ -61,18 +64,28 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           $paths = @('app/data')
           if (Test-Path collector/state) { $paths += 'collector/state' }
-          git add -A -- $paths
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) { Write-Host 'Geen wijzigingen in de gegevens.'; exit 0 }
-          git commit -q -m 'Agenda bijgewerkt'
+          # Geen samenvoegen (dat gaf conflicttekens in events.json): elke poging begint op de nieuwste stand van
+          # GitHub en vervangt alleen de gegevensmappen door die van deze run. Uploads van Alex blijven zo staan.
           for ($i = 1; $i -le 3; $i++) {
-            git pull -q --rebase origin $branch
+            git fetch -q origin $branch
+            git reset -q FETCH_HEAD
+            git add -A -- $paths
+            git diff --cached --quiet
+            if ($LASTEXITCODE -eq 0) { Write-Host 'Geen wijzigingen in de gegevens.'; exit 0 }
+            git commit -q -m 'Agenda bijgewerkt'
             git push -q origin "HEAD:$branch"
             if ($LASTEXITCODE -eq 0) { Write-Host 'Gegevens opgeslagen.'; exit 0 }
             Start-Sleep -Seconds (5 * $i)
           }
           Write-Host '::warning::De nieuwe gegevens konden niet in de repository worden opgeslagen (de site wordt wel bijgewerkt).'
           exit 0
+
+      # Vangnet: kapotte gegevens gaan nooit online; dan blijft de vorige versie van de site staan
+      - name: Gegevens controleren
+        run: |
+          try { $null = Get-Content app/data/events.json -Raw -Encoding UTF8 | ConvertFrom-Json }
+          catch { Write-Host '::error::app/data/events.json is geen geldige JSON; de site wordt niet bijgewerkt.'; exit 1 }
+          Write-Host 'events.json is in orde.'
 
       - name: App klaarzetten voor GitHub Pages
         uses: actions/upload-pages-artifact@v5
