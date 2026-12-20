@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Vandaag in Groningen</title>
+  <meta name="claude:search" content="Telefoon-app die laat zien wat er vandaag en de komende dagen te doen is in de stad Groningen: voorstellingen, concerten, films, sport, lezingen, uitgaan, markten en sales. Witte kop met de dag in grote hoofdletters, een groene band zoals de stadsvlag, dagtabs en categoriefilters; daaronder een agenda per dagdeel met tijd, titel, beschikbaarheid en een ticketlink. Typografie in de stijl van visitgroningen.nl.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d5c3b">
+  <meta name="description" content="Wat is er vandaag te doen in Groningen? Alles wat nog te boeken is, in een oogopslag.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vandaag">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/gantari-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header id="top">
+    <div class="head">
+      <div class="head-text">
+        <p id="day-sub" class="kicker">Vandaag in Groningen</p>
+        <h1 id="day-title">Even laden&hellip;</h1>
+        <p id="status" class="status">Agenda ophalen</p>
+      </div>
+      <button id="search-btn" class="icon-btn" type="button" aria-label="Zoeken" aria-expanded="false" aria-controls="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="refresh" class="icon-btn" type="button" aria-label="Opnieuw laden">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="band" aria-hidden="true"></div>
+    <div class="days-wrap">
+      <nav id="days" class="tabs" aria-label="Kies een dag"></nav>
+    </div>
+  </header>
+
+  <div id="bar" class="bar">
+    <nav id="cats" class="chips" aria-label="Kies een categorie"></nav>
+    <div id="search" class="search" hidden>
+      <input id="q" type="search" placeholder="Zoek op titel, plek of genre" autocomplete="off" enterkeyhint="search" aria-label="Zoeken">
+    </div>
+  </div>
+
+  <main id="list" aria-live="polite"></main>
+
+  <footer id="foot">
+    <label class="toggle" for="opt-unknown">
+      <input id="opt-unknown" type="checkbox">
+      <span>Ook tonen als de beschikbaarheid niet te controleren was</span>
+    </label>
+    <details id="sources">
+      <summary id="sources-sum">Bronnen</summary>
+      <ul id="sources-list"></ul>
+    </details>
+    <p class="about">Deze app verzamelt elke twee uur de agenda's van podia, bioscopen, clubs, sportclubs, de universiteit en de stad, en laat uitverkochte en geannuleerde dingen weg. Kaartjes en beschikbaarheid altijd even checken bij het boeken. <span id="app-version"></span></p>
+  </footer>
+
+  <div id="update-banner" class="update" hidden>
+    Er is een nieuwe versie van de app.
+    <button id="update-btn" type="button">Vernieuwen</button>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

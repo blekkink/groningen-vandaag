@@ -1,0 +1,487 @@
+/* Vandaag in Groningen - ontwerp "Stadsagenda" (optie A).
+   Typografie volgt visitgroningen.nl. Daar: Groningenfont (koppen, HOOFDLETTERS) en TT Norms (al het andere).
+   Die zijn niet vrij te gebruiken; hier de gratis lookalikes Saira en Gantari (SIL Open Font License, zie fonts/).
+   size-adjust zorgt dat hoofdletters en x-hoogte even groot zijn als in het origineel, zodat de lettergroottes
+   1-op-1 van visitgroningen.nl komen. De diktes 350/520/660 geven dezelfde zwarting als TT Norms 400/500/700.
+   Echte lettertypes later? Alleen de @font-face-regels en de variabelen hieronder aanpassen. */
+@font-face {
+  font-family: 'Saira';
+  src: url('../fonts/saira-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+  size-adjust: 101.5%;
+}
+@font-face {
+  font-family: 'Gantari';
+  src: url('../fonts/gantari-latin.woff2') format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+  size-adjust: 102%;
+}
+
+:root {
+  color-scheme: light dark;
+  /* lettertypes: zelfde opbouw als visitgroningen.nl ("Groningenfont, TT Norms, arial" en "TT Norms, arial") */
+  --font-display: 'Saira', 'Gantari', arial, sans-serif;
+  --font-text: 'Gantari', arial, sans-serif;
+  --w-display: 550;          /* Groningenfont 700 */
+  --display-stretch: 104%;
+  --w-regular: 350;          /* TT Norms 400 */
+  --w-medium: 520;           /* TT Norms 500 */
+  --w-bold: 660;             /* TT Norms 700 */
+
+  /* kleuren: groen-wit van de stad */
+  --green: #0d5c3b;
+  --green-deep: #08452c;
+  --green-soft: #edf5f0;
+  --link: #0d5c3b;
+  --bg: #ffffff;
+  --ink: #14201a;
+  --muted: #56645d;
+  --line: #e1e7e4;
+  --line-strong: #d5ddd9;
+  --ok: #0f7a4a;
+  --limited: #c2410c;
+  --walkin: #1d5fbf;
+  --unknown: #6b746f;
+  --now: #c2410c;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --green-soft: #143826;
+    --link: #6fd6a0;
+    --bg: #0b1410;
+    --ink: #e8f1ec;
+    --muted: #9aaba2;
+    --line: #1f2c26;
+    --line-strong: #2f3e37;
+    --ok: #4fd08f;
+    --limited: #ff9b73;
+    --walkin: #8ab8ff;
+    --unknown: #a3aea8;
+    --now: #ff9b73;
+  }
+}
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+/* groene strook achter de statusbalk van de iPhone */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--safe-top);
+  background: var(--green-deep);
+  z-index: 20;
+}
+img { max-width: 100%; }
+button, input { color: inherit; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+
+/* =====================================================================
+   TYPOGRAFIE - elke rol is een stijl van visitgroningen.nl (klasse daar tussen haakjes).
+   Maten: telefoon, vanaf 768px, vanaf 1080px (zelfde breekpunten als visitgroningen.nl).
+   ===================================================================== */
+
+/* Tekst (body): TT Norms 400 16/32 */
+body, input, button, .more p, .update, .toggle, .empty {
+  font-family: var(--font-text);
+  font-weight: var(--w-regular);
+  font-size: 16px;
+  line-height: 32px;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+/* D1 paginatitel (.page-title__title): Groningenfont, HOOFDLETTERS, 30/35 - 48/56 - 60/70 */
+h1 {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-stretch: var(--display-stretch);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  font-size: 30px;
+  line-height: 35px;
+}
+/* D2 sectiekop (.pagepart__header-title): Groningenfont, HOOFDLETTERS, 24/28 - 43/50 - 48/56 */
+.group h2 .t {
+  font-family: var(--font-display);
+  font-weight: var(--w-display);
+  font-stretch: var(--display-stretch);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  font-size: 24px;
+  line-height: 28px;
+}
+/* Titel in de agendalijst (.description__headtext): TT Norms 700 18/22, vanaf 500px 18/20 */
+.ev h3, .ev-time, .row h3, .summary-card strong, .empty strong {
+  font-family: var(--font-text);
+  font-weight: var(--w-bold);
+  font-size: 18px;
+  line-height: 22px;
+  text-transform: none;
+}
+/* Datum- en plaatsregel (.description__date): TT Norms 700 12/18, HOOFDLETTERS */
+.kicker, .ev .meta, .row .meta, .ev-time small, .ev-time.allday, .summary-card .sub {
+  font-family: var(--font-text);
+  font-weight: var(--w-bold);
+  font-size: 12px;
+  line-height: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+/* Aantal resultaten (.result-count__label): TT Norms 700 18/20 */
+.status, .group h2 .n {
+  font-family: var(--font-text);
+  font-weight: var(--w-bold);
+  font-size: 18px;
+  line-height: 20px;
+}
+/* Label (.tile__tag): TT Norms 700 12/12, HOOFDLETTERS */
+.avail, .tag-ai {
+  font-family: var(--font-text);
+  font-weight: var(--w-bold);
+  font-size: 12px;
+  line-height: 12px;
+  text-transform: uppercase;
+}
+/* Filters (.filter-tags__tag-link): TT Norms 500 16/32 */
+.tab, .chip {
+  font-family: var(--font-text);
+  font-weight: var(--w-medium);
+  font-size: 16px;
+  line-height: 32px;
+}
+/* Tijdvakjes, zoals de paginanummers (.pager__text): TT Norms 500 16/32 */
+.times a, .times span {
+  font-family: var(--font-text);
+  font-weight: var(--w-medium);
+  font-size: 16px;
+  line-height: 32px;
+}
+/* Knoppen (.btn--secondary): TT Norms 700 16/32, HOOFDLETTERS */
+.cta, .more .links a, .all-btn, .update button {
+  font-family: var(--font-text);
+  font-weight: var(--w-bold);
+  font-size: 16px;
+  line-height: 32px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+/* Link in lopende tekst (a in .text): TT Norms 700, onderstreept */
+.show-unknown button, summary {
+  font-family: var(--font-text);
+  font-weight: var(--w-bold);
+  font-size: 16px;
+  line-height: 32px;
+}
+.show-unknown button { text-decoration: underline; text-underline-offset: 3px; }
+/* Invoerveld (.prefooter__input): TT Norms 500 20/32 */
+.search input {
+  font-family: var(--font-text);
+  font-weight: var(--w-medium);
+  font-size: 20px;
+  line-height: 32px;
+}
+/* Kleine tekst (.main-nav__link-subtitle): TT Norms 400 14/22 */
+.more .small, #sources-list, .about {
+  font-family: var(--font-text);
+  font-weight: var(--w-regular);
+  font-size: 14px;
+  line-height: 22px;
+}
+.ev-time, .times a, .times span { font-variant-numeric: tabular-nums; }
+
+@media (min-width: 500px) {
+  .ev h3, .ev-time, .row h3, .summary-card strong, .empty strong { line-height: 20px; }
+}
+@media (min-width: 768px) {
+  h1 { font-size: 48px; line-height: 56px; }
+  .group h2 .t { font-size: 43px; line-height: 50px; }
+}
+@media (min-width: 1080px) {
+  h1 { font-size: 60px; line-height: 70px; }
+  .group h2 .t { font-size: 48px; line-height: 56px; }
+}
+
+/* =====================================================================
+   OPMAAK
+   ===================================================================== */
+
+/* ---------- kop ---------- */
+header { background: var(--bg); padding-top: calc(var(--safe-top) + 22px); }
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 var(--gutter);
+  max-width: 760px;
+  margin: 0 auto;
+}
+.head-text { flex: 1; }
+.kicker { color: var(--link); }
+h1 { margin: 6px 0 8px; }
+.status.warn { color: var(--limited); }
+.icon-btn {
+  flex: none;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  display: grid; place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn[aria-expanded="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.icon-btn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* groene band, zoals de stadsvlag */
+.band { height: 10px; margin-top: 18px; background: var(--green); }
+
+/* dagen: tabs met een streep eronder */
+.days-wrap { border-bottom: 1px solid var(--line); }
+.tabs, .chips {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.tabs::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+.tabs { gap: 22px; }
+.tab {
+  flex: none;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--green); }
+
+/* ---------- plakbalk met categorieen en zoeken ---------- */
+.bar {
+  position: sticky;
+  top: var(--safe-top);
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.chips { gap: 8px; }
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip .n { color: var(--muted); margin-left: 6px; }
+.chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.chip[aria-pressed="true"] .n { color: rgba(255, 255, 255, .8); }
+.search { max-width: 760px; margin: 12px auto 0; padding: 0 var(--gutter); }
+.search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.search input:focus-visible, .tab:focus-visible, .chip:focus-visible, .icon-btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 3px solid var(--walkin);
+  outline-offset: 2px;
+}
+
+/* ---------- lijst ---------- */
+main { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 28px; }
+.group h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+}
+.group h2 .n { color: var(--muted); }
+
+.ev {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 14px 0 2px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.ev-time { color: var(--ink); }
+.ev-time small { display: block; margin-top: 2px; color: var(--muted); white-space: nowrap; }
+.ev-time.now, .ev-time.now small { color: var(--now); }
+.ev-time.allday { color: var(--muted); padding-top: 2px; }
+.ev h3 { overflow-wrap: anywhere; }
+.ev .meta { margin-top: 4px; color: var(--muted); }
+.ev-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.avail { display: inline-flex; align-items: center; gap: 6px; }
+.avail::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.a-available { color: var(--ok); }
+.a-limited { color: var(--limited); }
+.a-walkin { color: var(--walkin); }
+.a-unknown { color: var(--unknown); }
+.a-unknown::before { background: transparent; border: 1.5px solid currentColor; }
+.tag-ai { color: var(--muted); border: 1px solid var(--line-strong); border-radius: 4px; padding: 3px 5px; }
+.cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-left: 8px;
+  color: var(--link);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cta svg, .more .links svg { width: 16px; height: 16px; flex: none; }
+.more { display: none; padding-bottom: 10px; }
+.ev.open .more { display: block; }
+.more p { margin-top: 6px; }
+.more .small { margin-top: 8px; color: var(--muted); }
+.more .img { display: block; margin-top: 10px; width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; background: var(--line); }
+.more .links { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
+.more .links a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--link); text-decoration: none; }
+
+/* meerdere tijden: vakjes zoals de paginanummers op visitgroningen.nl */
+.times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.times a, .times span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.times small { font: inherit; margin-left: 6px; color: var(--muted); }
+.times a.limited { color: var(--limited); border-color: var(--limited); }
+
+/* films en andere compacte rijen */
+.row { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+.row .meta { margin-top: 4px; color: var(--muted); }
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.summary-card strong { display: block; }
+.summary-card .sub { display: block; margin-top: 4px; color: var(--muted); }
+.summary-card svg { width: 20px; height: 20px; flex: none; color: var(--link); }
+
+.all-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.empty { padding: 40px 0; text-align: center; color: var(--muted); }
+.empty strong { display: block; margin-bottom: 6px; color: var(--ink); }
+.show-unknown { padding: 10px 0 0; }
+.show-unknown button {
+  display: block;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- voet ---------- */
+footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; color: var(--ink); }
+.toggle input { flex: none; width: 22px; height: 22px; accent-color: var(--green); }
+details { margin: 8px 0; }
+summary { min-height: 44px; display: flex; align-items: center; color: var(--ink); cursor: pointer; }
+#sources-list { list-style: none; padding: 0; margin: 4px 0 0; }
+#sources-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+#sources-list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+#sources-list .bad { color: var(--limited); }
+.about { margin-top: 12px; }
+
+.update {
+  position: fixed;
+  left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+}
+.update button { flex: none; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 6px; background: var(--green); color: #fff; cursor: pointer; }
+
+@media (min-width: 700px) {
+  .ev { grid-template-columns: 70px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn.spin svg { animation: none; }
+}
