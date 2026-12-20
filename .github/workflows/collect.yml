@@ -1,0 +1,104 @@
+# Verzamelt elke twee uur de agenda van Groningen en zet de app (GitHub Pages) opnieuw online.
+# Draait ook na elke upload naar de repository en met de hand via Actions > Agenda verzamelen > Run workflow.
+name: Agenda verzamelen
+
+on:
+  schedule:
+    # GitHub rekent in UTC: 05:07 t/m 23:07 UTC = 06:07 t/m 00:07 Nederlandse wintertijd (zomer: 07:07 t/m 01:07)
+    - cron: '7 5-23/2 * * *'
+  workflow_dispatch:
+    inputs:
+      discover:
+        description: 'AI-zoekstap nu draaien, ook als die vandaag al gedraaid heeft (kost API-tegoed)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'app/data/**'
+      - 'collector/state/**'
+      - '**.md'
+
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+
+jobs:
+  verzamelen:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: AI-zoekstap (hooguit eenmaal per dag, alleen met API-sleutel)
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GV_MODEL: ${{ vars.GV_MODEL }}
+          GV_FORCE: ${{ inputs.discover }}
+        run: |
+          if (-not $env:ANTHROPIC_API_KEY) { Write-Host 'Geen ANTHROPIC_API_KEY ingesteld: AI-zoekstap overgeslagen.'; exit 0 }
+          $extra = @()
+          if ($env:GV_FORCE -eq 'true') { $extra += '-Force' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File collector\discover.ps1 @extra
+          exit $LASTEXITCODE
+
+      - name: Agenda verzamelen
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File collector\collect.ps1
+          exit $LASTEXITCODE
+
+      - name: Gegevens bewaren in de repository
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $branch = $env:GITHUB_REF_NAME
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          $paths = @('app/data')
+          if (Test-Path collector/state) { $paths += 'collector/state' }
+          git add -A -- $paths
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Geen wijzigingen in de gegevens.'; exit 0 }
+          git commit -q -m 'Agenda bijgewerkt'
+          for ($i = 1; $i -le 3; $i++) {
+            git pull -q --rebase origin $branch
+            git push -q origin "HEAD:$branch"
+            if ($LASTEXITCODE -eq 0) { Write-Host 'Gegevens opgeslagen.'; exit 0 }
+            Start-Sleep -Seconds (5 * $i)
+          }
+          Write-Host '::warning::De nieuwe gegevens konden niet in de repository worden opgeslagen (de site wordt wel bijgewerkt).'
+          exit 0
+
+      - name: App klaarzetten voor GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+
+      - name: Logboek bewaren (7 dagen)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logboek
+          path: collector/out
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publiceren:
+    needs: verzamelen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Op GitHub Pages zetten
+        id: deployment
+        uses: actions/deploy-pages@v5
